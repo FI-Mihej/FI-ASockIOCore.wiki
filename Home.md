@@ -73,13 +73,13 @@ Where io io_iteration_result an object of class IoIterationResult:
 
 Some server and client examples can be found in folder "Examples And Benchmarks". 
 
-This examples are part of tests set for different FI-ASockIOCore work modes (most of them are not ready to be published yet: comments, prints, tracing code, profiling code, etc.).
+This examples are part of tests set for a different FI-ASockIOCore work modes. Most of them are not ready to be published yet: comments, prints, tracing code, profiling code, etc.
 
 ### Notice
 
 You can start **multiple instances** of the HTTP servers. They will share single port automatically on: Linux (with kernel 3.9+) and Android, BSD, iOS, Windows. 
 
-Sharing of sinple port is not such fast as using several independent ports for different process, but it is simple to use. So for fare test it is better to start each instance on different port and run independent benchmark instance for an each server instance.
+_Sharing of sinple port is not as fast as using several independent ports for different processes_, but it is simple to use. So for a fair test it is better to start each server instance on a different port and run one independent benchmark instance per an each server instance.
 
 ## Benchmarks
 
