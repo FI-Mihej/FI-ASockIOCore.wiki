@@ -10,9 +10,9 @@ FI Async Socket IO Core
 * _Named clients/services_ and anonymous clients. You can register client by name (keyword) and start working with it when it will be connected (through any of handled passive sockets).
 * Secure. You _can restrict Named Clients connection_ by rules. For example you may allow Named Client with UNIX socket connection or from localhost and disallow from outside of the server or local network, etc.
 * Can work with both messages and raw traffic. _Message length is almost unlimited (2^64 bytes)_.
-* Have two types of API: 
-    * by using server methods in a plane code. Slightly faster on small data chunks (up to few KiB) and on super big data chunks (5MiB and bigger). Gives full flexibility to the developer.
-    * class inheritance (like in asyncio). It is always faster on mid (few KiB and bigger) data chunks (in every implementation: asyncio, FI-ASockIOCore, etc.) because of CPU cache work. But it's not so flexible.
+* Has two types of API: 
+    * By using server methods from a plane code. Slightly faster on small data chunks (up to few KiB) and on super big data chunks (5MiB and bigger). Gives full flexibility to the developer.
+    * Class inheritance (like in asyncio). It is always faster on mid (few KiB and bigger) data chunks (in every implementation: asyncio, FI-ASockIOCore, etc.) because of CPU cache work. But it's not so flexible.
 * Supports _sharing single server port_ between multiple server process instances (Linux (with kernel 3.9+) and Android, BSD, iOS, Windows).
 * Works _with several passive sockets at the same time_. For example you can open few different TCP/UDP ports, few UNIX sockets and accept clients from all of them transparently.
 * It can act as _both a server and a client_.
@@ -71,7 +71,9 @@ Where io io_iteration_result an object of class IoIterationResult:
 
 ## Full Examples
 
-Some server and client examples can be found in folder "Examples And Benchmarks"
+Some server and client examples can be found in folder "Examples And Benchmarks". 
+
+This examples are part of tests set for different FI-ASockIOCore work modes (most of them are not ready to be published yet: comments, prints, tracing code, profiling code, etc.).
 
 ### Notice
 
@@ -81,9 +83,37 @@ Sharing of sinple port is not such fast as using several independent ports for d
 
 ## Benchmarks
 
-### Benchmark results
+### Benchmark results as a whole.
 
+Machine: 
+* Intel(R) Xeon(R) CPU E3-1246 v3 @ 3.50GHz
+* 32 GB DDR3 RAM
 
+OS:
+* Ubuntu 14.04.4 LTS x86_64
+
+#### Concurency tests (relative performance per concurent connections from 1 and up to 1000):
+
+FI-ASockIOCore is an equivalent to asyncio, uvloop, golang, etc.
+
+#### Message size tests (for 200 concurent connections)
+
+FI-ASockIOCore - all tests passed in every mode. Unlike asyncio and especially Golang...
+
+If FI-ASockIOCore with InlineProcessor == **1.0**, then:
+* asyncio == **0.95** on up to few Kib; **1.18** on 32 KiB - 700Kib; **0.95** on 700 Kib; **0.5** on 7+ MiB
+    * **But**:
+        * it **can't** pass test when message size == 8760000 bytes (and sometimes on other big message sizes): wrk always returns "0.0R/s; 2.41MiB/s"
+* FI-ASockIOCore with server methods API == **1.0** on up to few KiB; **0.64** on 1MiB; and **1.0** on 5+ MiB
+* TornadoWeb == about **0.5** (with small and midle chunks) - **0.75** (512+ KiB) (didn't test yet with the last set of benchmark tests so this is not precise)
+* GoLang simple http server from vmbench project == about **1.7** - **2.2**
+    * **But**: 
+        * you **can't** restrict GoLang to really use only one CPU core (even with GOMAXPROCS=1); 
+        * it (GoLang) **crashes** (especially when GOMAXPROCS > 1). Randomly and often. And as far as I know, it's a bug in a GoLang core (yet not fixed in the 1.6.2 release).
+
+### Benchmark results in detail.
+
+Results of all tests can be found in folder 'Examples And Benchmarks/BENCHMARK RESULTS'. In separate json files.
 
 ### Run your own benchmarks
 
@@ -102,7 +132,7 @@ Also you need to have https://github.com/MagicStack/vmbench unpacked to some fol
 2. Integrate improved message reading algorithm (will be some faster).
 3. Add proper UDP support.
 4. Add SSL/TLS support.
-5. Add pipe support as a transport. (Maybe).
+5. Add pipe support as a transport for Unix-like systems. (Maybe).
 
 ### Code notice:
 * Code is in process of name refactoring. Inteface names are already changed, bun not local names. So code can be confusing to understand it properly if you want to read it.
