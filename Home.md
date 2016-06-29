@@ -96,16 +96,16 @@ OS:
 
 FI-ASockIOCore is an equivalent to asyncio, uvloop, golang, etc.
 
-#### Message size tests (for 200 concurent connections)
+#### Message size tests - generate and send string with requested size to client (for 200 concurent connections)
 
 FI-ASockIOCore - all tests passed in every mode. Unlike asyncio and especially Golang...
 
 If FI-ASockIOCore with InlineProcessor == **1.0**, then:
 * asyncio == **0.95** on up to few Kib; **1.18** on 32 KiB - 700Kib; **0.95** on 700 Kib; **0.5** on 7+ MiB
     * **But**:
-        * it **can't** pass test when message size == 8760000 bytes (and sometimes on other big message sizes): wrk always returns "0.0R/s; 2.41MiB/s"
+        * it **can't** pass test when string size == 8760000 bytes (and sometimes on other big string sizes): wrk always returns "0.0R/s; 2.41MiB/s"
 * FI-ASockIOCore with server methods API == **1.0** on up to few KiB; **0.64** on 1MiB; and **1.0** on 5+ MiB
-* TornadoWeb == about **0.5** (with small and midle chunks) - **0.75** (512+ KiB) (didn't test yet with the last set of benchmark tests so this is not precise)
+* TornadoWeb == about **0.5** (with small and midle string) - **0.75** (512+ KiB) (didn't test yet with the last set of benchmark tests so this is not precise)
 * GoLang simple http server from vmbench project == about **1.7** - **2.2**
     * **But**: 
         * you **can't** restrict GoLang to really use only one CPU core (even with GOMAXPROCS=1); 
@@ -113,7 +113,7 @@ If FI-ASockIOCore with InlineProcessor == **1.0**, then:
 
 ### Benchmark results in detail.
 
-Results of all tests can be found in folder 'Examples And Benchmarks/BENCHMARK RESULTS'. In separate json files.
+Results of last tests can be found in folder 'Examples And Benchmarks/BENCHMARK RESULTS'. In separate json files.
 
 ### Run your own benchmarks
 
